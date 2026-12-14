@@ -5,11 +5,47 @@
   <style>
     body {
       background-color: #000000;
+      color: #00ff41;
+      font-family: monospace;
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
       height: 100vh;
       margin: 0;
+    }
+    input {
+      background: #000000;
+      border: 1px solid #333333;
+      color: #ffffff;
+      padding: 10px 14px;
+      font-family: monospace;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus {
+      border-color: #666666;
+    }
+    input.denied {
+      border-color: #ff3333;
+      animation: shake 0.35s ease-in-out;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    #error {
+      color: #ff3333;
+      margin-top: 12px;
+      font-size: 12px;
+      height: 16px;
+      text-align: center;
+    }
+    #player-box {
+      display: none;
     }
   </style>
 </head>
@@ -17,9 +53,37 @@
 
   <!-- 44.8124° N, 20.4612° E - DO NOT TRUST THE SECOND TRANSMISSION -->
 
-  <audio controls>
-    <source src="blind_is_pure.mp3" type="audio/mpeg">
-  </audio>
+  <div id="gate">
+    <input type="password" id="pass" placeholder="ENTER ACCESS KEY" onkeydown="if(event.key==='Enter') check()">
+    <div id="error"></div>
+  </div>
+
+  <div id="player-box">
+    <audio id="audio" controls src="blind_is_pure.mp3"></audio>
+  </div>
+
+  <script>
+    const SECRET = "blind is pure"; // <-- CHANGE THIS TO YOUR PASSWORD
+
+    function check() {
+      const box = document.getElementById("pass");
+      const input = box.value.trim().toUpperCase();
+
+      if (input === SECRET.toUpperCase()) {
+        document.getElementById("gate").style.display = "none";
+        document.getElementById("player-box").style.display = "block";
+        document.getElementById("audio").play();
+      } else {
+        document.getElementById("error").textContent = "ACCESS DENIED";
+        box.value = "";
+        box.classList.remove("denied");
+        void box.offsetWidth; // Resets animation so it shakes on every wrong guess
+        box.classList.add("denied");
+      }
+    }
+  </script>
 
 </body>
 </html>
+
+
